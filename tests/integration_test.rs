@@ -1,6 +1,6 @@
 //! Integration test suite for the parse function.
 
-use one_ini::{parse, parse_to_vec, TokenTypes};
+use one_ini::{parse, parse_to_vec, Item, TokenTypes};
 use std::str;
 
 // Whitespace tests
@@ -72,6 +72,18 @@ fn comment_indicator_in_section_before_pair() {
 fn comment_indicator_in_section_between_pairs() {
 	compare("[a]\nb=c\n;d\ne=f", "[a]\nb=c\n;d\ne=f\n");
 	compare("[a]\nb=c\n#d\ne=f", "[a]\nb=c\n#d\ne=f\n");
+}
+
+#[test]
+fn comment_containing_equals() {
+	for input in ["#a=b\n", "[s]\n; a = b\nc=d\n"] {
+		let ast = parse(input).unwrap();
+		let item = match &ast.body[0] {
+			Item::Section(section) => &section.body[0],
+			item => item,
+		};
+		assert!(matches!(item, Item::Comment(_)), "{input:?}: {item:?}");
+	}
 }
 
 #[test]
@@ -246,6 +258,22 @@ fn comment_indicator_in_section_between_pairs_vec() {
 			(TokenTypes::Value, "c"),
 			(TokenTypes::CommentIndicator, "#"),
 			(TokenTypes::CommentValue, "d"),
+			(TokenTypes::Key, "e"),
+			(TokenTypes::Value, "f"),
+		],
+	);
+}
+
+#[test]
+fn comment_containing_equals_vec() {
+	compare_vec(
+		"#a=b\n[s]\n  ; c = d\ne=f",
+		&vec![
+			(TokenTypes::CommentIndicator, "#"),
+			(TokenTypes::CommentValue, "a=b"),
+			(TokenTypes::Section, "s"),
+			(TokenTypes::CommentIndicator, ";"),
+			(TokenTypes::CommentValue, " c = d"),
 			(TokenTypes::Key, "e"),
 			(TokenTypes::Value, "f"),
 		],

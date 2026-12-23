@@ -1,4 +1,4 @@
-ini = { SOI ~ bom? ~ (blank | pair | comment)* ~ section* }
+ini = { SOI ~ bom? ~ (blank | comment | pair)* ~ section* }
 
 // lines
 blank = _{ "" ~ NEWLINE }
@@ -8,7 +8,7 @@ comment_value = ${ char* }
 
 // sections
 section = { header ~ eol ~ body }
-body = { (blank | pair | comment)* }
+body = { (blank | comment | pair)* }
 
 // tokens
 // a name must end with a closing bracket followed by optional whitespace and EOL
