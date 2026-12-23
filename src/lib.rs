@@ -225,7 +225,7 @@ pub struct OneINIAST {
 	/// The version of the EditorConfig-INI parser.
 	pub version: String,
 	/// Contains the _prelude_, followed by any number of sections.
-	#[serde(skip_serializing_if = "Vec::is_empty")]
+	#[serde(default, skip_serializing_if = "Vec::is_empty")]
 	pub body: Vec<Item>,
 }
 
@@ -446,7 +446,7 @@ pub struct Section {
 	pub name: String,
 	/// Contains any number of items, which may only consist of
 	/// comments and pairs.
-	#[serde(skip_serializing_if = "Vec::is_empty")]
+	#[serde(default, skip_serializing_if = "Vec::is_empty")]
 	pub body: Vec<Item>,
 }
 
@@ -470,5 +470,14 @@ mod tests {
 		let contents = fs::read_to_string("tests/fixtures/config.ini").unwrap();
 		let ast = parse(&contents).unwrap();
 		assert_eq!(ast.to_string(), contents);
+	}
+
+	#[test]
+	fn deserializes_empty_bodies() {
+		for contents in ["", "[a]\n", "[a]\n\n[b]\nc=d\n"] {
+			let serialized = serde_json::to_string(&parse(contents).unwrap()).unwrap();
+			let ast: OneINIAST = serde_json::from_str(&serialized).unwrap();
+			assert_eq!(ast.to_string(), contents);
+		}
 	}
 }
