@@ -61,7 +61,7 @@ end_of_line = lf
 //       "type": "Section",
 //       "name": "*",
 //       "body": [
-//         { "type": "Comment", "indicator": "#", "value": "always use unix line endings" },
+//         { "type": "Comment", "indicator": "#", "value": " always use unix line endings" },
 //         { "type": "Pair", "key": "end_of_line", "value": "lf" }
 //       ]
 //     }
@@ -72,7 +72,7 @@ end_of_line = lf
 or:
 
 ```js
-import { parse_to_uint32array, TokenTypes } from './pkg/editorconfig_ini.js'
+import { parse_to_uint32array, TokenTypes } from './pkg/one_ini.js'
 const buf = Buffer.from(`
 root = true
 
@@ -88,7 +88,7 @@ const ary = parse_to_uint32array(buf)
 //   TokenTypes.Value, 8, 12,
 //   TokenTypes.Section, 15, 16,
 //   TokenTypes.CommentIndicator, 18, 19,
-//   TokenTypes.CommentValue, 20, 48,
+//   TokenTypes.CommentValue, 19, 48,
 //   TokenTypes.Key, 49, 60,
 //   TokenTypes.Value, 63, 65
 // ]
